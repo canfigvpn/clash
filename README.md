@@ -1,44 +1,66 @@
 # CLASH OFFLINE
 
-An offline-first, Clash-inspired real-time strategy prototype. This project uses original placeholder visuals and names; it does not include Supercell's proprietary artwork, audio, source code, or assets.
+An offline-first, original-asset real-time strategy game project. The project does not include Supercell source code, artwork, audio, models, animations, or other proprietary assets.
 
-## Current HTML prototype
+## Current implementation
 
-- Responsive Persian RTL home screen.
-- 1v1, 2v2 (prototype simulation), and training entry points.
-- Canvas-based arena with towers, units, elixir, cards, spells, timer, pause and surrender.
-- Local browser save for basic match statistics and coins.
-- Deck and card collection views.
-- No game server is used by the prototype. The optional Google font import needs internet; a system-font fallback is provided.
+### Web prototype
+- Persian RTL responsive interface.
+- Local practice battle with canvas rendering, units, towers, cards, elixir, spells, timer, pause and surrender.
+- Local browser storage for basic match statistics and coins.
+- Deck and collection preview screens.
 
-## Important scope note
+### Android local connectivity
+- Capacitor 6 Android wrapper.
+- Native Android Wi-Fi Direct plugin implemented in Java.
+- Nearby-device discovery and peer selection.
+- Host room creation and peer connection.
+- TCP transport over the Wi-Fi Direct group with length-limited UTF packets.
+- 1v1 room capacity (2 devices) and 2v2 room capacity (up to 4 devices, subject to Android device/group limits).
+- Connection, peer list, network status, error and packet events exposed to the web layer.
+- Protocol version 1 handshake between connected peers.
 
-The **Play with friends** option is currently a UI placeholder and does not connect devices. The 2v2 mode simulates an ally and opponents with local AI. Real 1v1/2v2 between separate Android devices requires a transport and authoritative match protocol. Planned transport options are Android Wi-Fi Direct (primary) and Bluetooth (secondary). A host-authoritative simulation, deterministic tick/state snapshots, room codes, team assignment, reconnect handling and input validation are required before multiplayer can be called complete.
+## Important limitations
 
-## Android groundwork
+**A connected lobby is not yet a fully synchronized multiplayer match.** The current canvas battle still runs locally and does not yet replicate card deployment, authoritative game state, damage, timers or match results across devices. The 2v2 battle screen remains a local AI simulation. The next implementation stage is the host-authoritative game protocol and client-side state rendering.
 
-The project is configured for Capacitor 6. The GitHub Actions workflow creates the Android wrapper and builds a debug APK. The Android wrapper is generated during CI; generated platform files are not committed.
+Bluetooth transport is not implemented. Wi-Fi Direct is the first supported transport. Android Wi-Fi Direct behavior and maximum group size vary by device and Android version; real-device testing is required. The native feature is available only in the Android APK, not in a normal browser preview.
 
-## Run locally
+## Build APK
 
-Open `index.html` in a modern browser, or serve the repository as static files. For Android development:
+The GitHub Actions workflow:
+1. Installs Node.js and Java 17.
+2. Installs Capacitor dependencies.
+3. Generates the Android project.
+4. Installs the native Wi-Fi Direct plugin and permissions.
+5. Builds a debug APK and uploads it as an Actions artifact.
+
+Open the **Actions** tab and download the artifact named `clash-offline-debug-apk` after a successful run.
+
+## Run web prototype
+
+Open `index.html` in a modern browser or serve the repository as static files. The optional Google Fonts import needs internet; a system-font fallback is provided.
+
+## Android development
 
 ```bash
 npm install
 npx cap add android
+bash scripts/install-android-native.sh
 npx cap sync android
 npx cap open android
 ```
 
 ## Roadmap
 
-1. Replace prototype combat with a fixed-tick, testable game simulation.
-2. Complete card/deck rules, targeting, tower rules, overtime and match outcomes.
-3. Add local multiplayer transport and 1v1/2v2 session management.
-4. Add progression, upgrades, evolutions, champions and original game modes.
-5. Add automated gameplay, protocol and Android device tests.
-6. Optimize rendering, lifecycle, battery use and accessibility.
+1. Host-authoritative match simulation and state snapshots.
+2. Synchronize player inputs, card deployment, elixir, tower damage and match lifecycle.
+3. Add reconnect, heartbeat, room cleanup and network resilience.
+4. Add Bluetooth fallback transport.
+5. Complete card/deck progression, upgrades, evolutions and original game modes.
+6. Add automated protocol tests and multi-device Android tests.
+7. Optimize rendering, lifecycle, battery use and accessibility.
 
 ## License
 
-Project code is provided for this repository. All third-party marks remain the property of their respective owners.
+Project code is provided for this repository. Third-party marks remain the property of their respective owners.
