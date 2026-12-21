@@ -57,6 +57,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
     private boolean receiverRegistered = false;
     private volatile boolean stopped = true;
     private volatile boolean connected = false;
+    private volatile int maxPlayers = 2;
     private ServerSocket serverSocket;
     private final List<Socket> sockets = Collections.synchronizedList(new ArrayList<>());
     private final ExecutorService io = Executors.newCachedThreadPool();
@@ -157,6 +158,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
     }
 
     private void createGroup(PluginCall call) {
+        maxPlayers = "2v2".equals(call.getString("mode", "1v1")) ? 4 : 2;
         stopSockets();
         stopped = false;
         if (manager == null || channel == null) { call.reject("Wi-Fi Direct در دسترس نیست."); return; }
@@ -219,6 +221,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
                 notifyListeners("networkStatus", event("state", "waiting_for_players"));
                 while (!stopped && !serverSocket.isClosed()) {
                     Socket socket = serverSocket.accept();
+                    if (sockets.size() >= maxPlayers - 1) { socket.close(); continue; }
                     socket.setTcpNoDelay(true);
                     sockets.add(socket);
                     connected = true;
