@@ -24,7 +24,7 @@
 <button class="mode" data-mode="1v1"><span class="tag">SOLO</span><span class="emoji">⚔️</span><b>تک‌به‌تک</b><small>تو در برابر حریف هوشمند</small></button>
 <button class="mode" data-mode="2v2"><span class="tag">TEAM</span><span class="emoji">🛡️</span><b>دو‌به‌دو</b><small>تو و هم‌تیمی در برابر دو حریف</small></button>
 <button class="mode" data-mode="training"><span class="tag">PRACTICE</span><span class="emoji">🎯</span><b>تمرینی</b><small>آزمایش کارت‌ها و استراتژی</small></button>
-<button class="mode" data-mode="local"><span class="tag">LOCAL</span><span class="emoji">📡</span><b>بازی با دوستان</b><small>زیرساخت اتصال محلی · در حال توسعه</small></button>
+<button class="mode" data-mode="local"><span class="tag">LOCAL</span><span class="emoji">📡</span><b>بازی با دوستان</b><small>Wi‑Fi Direct · اتصال چنددستگاهی</small></button>
 </div>
 <div class="section-title"><h3>مدیریت بازی</h3><span>پروفایل و کارت‌ها</span></div>
 <div class="actions"><button class="action" id="deckBtn"><span>🃏</span>دسته کارت‌ها</button><button class="action" id="collectionBtn"><span>📚</span>مجموعه کارت‌ها</button><button class="action" id="statsBtn"><span>📊</span>آمار نبرد</button></div>
@@ -42,6 +42,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-bg" id="modalBg"><div class="modal"><h3 id="modalTitle">پیام</h3><p id="modalText"></p><div class="modal-buttons" id="modalButtons"></div></div></div>
+<script src="./multiplayer.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -95,7 +96,7 @@ function loop(now){if(!running)return;const dt=Math.min((now-last)/1000,.05);las
 function fmt(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function finish(win){if(ended)return;ended=true;running=false;matchCount++;if(win){wins++;gold+=50;$('battleStatus').textContent='پیروزی!';}else{losses++;gold+=15;$('battleStatus').textContent='پایان نبرد'}save();$('gold').textContent=gold;modal(win?'🏆 پیروزی!':'نبرد تمام شد',win?'برج‌های حریف را نابود کردی. ۵۰ سکه دریافت کردی.':'این بار حریف پیروز شد. برای نبرد بعدی آماده شو.',[{text:'بازگشت به منو',primary:true,action:()=>show('home')},{text:'نبرد دوباره',action:()=>start(mode)}])}
 function stop(){running=false;cancelAnimationFrame(raf);show('home')}
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;if(m==='local'){modal('اتصال محلی','بخش اتصال چنددستگاهی هنوز پیاده‌سازی نشده است. نسخه فعلی فقط موتور نبرد نمایشی آفلاین را اجرا می‌کند.',[{text:'متوجه شدم',primary:true}]);return}start(m)}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.mode;if(m==='local'){if(window.ClashMultiplayer)window.ClashMultiplayer.openLobby();else toast('ماژول اتصال محلی بارگذاری نشد');return}start(m)}));
 $('leaveBattle').onclick=()=>modal('خروج از نبرد؟','با خروج، این مسابقه نیمه‌تمام می‌ماند.',[{text:'ادامه بازی',primary:true},{text:'خروج',action:stop}]);
 $('pauseBtn').onclick=()=>{if(!running||ended)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ ادامه':'Ⅱ توقف';$('battleStatus').textContent=paused?'بازی متوقف است':'نبرد در جریان'};
 $('surrenderBtn').onclick=()=>modal('تسلیم می‌شوی؟','این مسابقه به‌عنوان باخت ثبت می‌شود.',[{text:'نه، ادامه می‌دهم',primary:true},{text:'تسلیم',action:()=>finish(false)}]);
