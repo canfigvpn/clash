@@ -32,7 +32,7 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
