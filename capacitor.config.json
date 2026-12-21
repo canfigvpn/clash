@@ -1,5 +1,5 @@
 {
   "appId": "com.canfigvpn.clashoffline",
   "appName": "CLASH OFFLINE",
-  "webDir": "."
+  "webDir": "www"
 }
