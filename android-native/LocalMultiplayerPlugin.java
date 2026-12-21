@@ -109,33 +109,36 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
         return obj;
     }
 
-    private void withWifiPermission(PluginCall call, Runnable action) {
+    private void withWifiPermission(PluginCall call, String callbackName, Runnable action) {
         String alias = Build.VERSION.SDK_INT >= 33 ? "nearby" : "location";
         if (getPermissionState(alias).toString().equals("granted")) {
             action.run();
         } else if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissionForAlias("nearby", call, "permissionForOperation");
+            requestPermissionForAlias("nearby", call, callbackName);
         } else {
-            requestPermissionForAlias("location", call, "permissionForOperation");
+            requestPermissionForAlias("location", call, callbackName);
         }
+    }
+
+    private boolean permissionGranted(PluginCall call) {
+        String alias = Build.VERSION.SDK_INT >= 33 ? "nearby" : "location";
+        if (getPermissionState(alias).toString().equals("granted")) return true;
+        call.reject("برای اتصال محلی، مجوز دستگاه‌های نزدیک لازم است.");
+        return false;
     }
 
     @PermissionCallback
-    private void permissionForOperation(PluginCall call) {
-        String alias = Build.VERSION.SDK_INT >= 33 ? "nearby" : "location";
-        if (getPermissionState(alias).toString().equals("granted")) {
-            String operation = call.getString("operation", "discover");
-            if ("host".equals(operation)) createGroup(call);
-            else if ("connect".equals(operation)) connectToPeer(call);
-            else discover(call);
-        } else {
-            call.reject("برای اتصال محلی، مجوز دستگاه‌های نزدیک لازم است.");
-        }
-    }
+    private void discoverPermission(PluginCall call) { if (permissionGranted(call)) discover(call); }
+
+    @PermissionCallback
+    private void hostPermission(PluginCall call) { if (permissionGranted(call)) createGroup(call); }
+
+    @PermissionCallback
+    private void connectPermission(PluginCall call) { if (permissionGranted(call)) connectToPeer(call); }
 
     @PluginMethod
     public void discoverPeers(PluginCall call) {
-        withWifiPermission(call, () -> discover(call));
+        withWifiPermission(call, "discoverPermission", () -> discover(call));
     }
 
     private void discover(PluginCall call) {
@@ -150,7 +153,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
 
     @PluginMethod
     public void startHost(PluginCall call) {
-        withWifiPermission(call, () -> createGroup(call));
+        withWifiPermission(call, "hostPermission", () -> createGroup(call));
     }
 
     private void createGroup(PluginCall call) {
@@ -168,7 +171,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
 
     @PluginMethod
     public void connectPeer(PluginCall call) {
-        withWifiPermission(call, () -> connectToPeer(call));
+        withWifiPermission(call, "connectPermission", () -> connectToPeer(call));
     }
 
     private void connectToPeer(PluginCall call) {
@@ -220,7 +223,7 @@ public class LocalMultiplayerPlugin extends Plugin implements WifiP2pManager.Pee
                     sockets.add(socket);
                     connected = true;
                     notifyConnected("host", sockets.size());
-                    readLoop(socket);
+                    io.execute(() -> readLoop(socket));
                 }
             } catch (IOException e) {
                 if (!stopped) notifyError("سرور محلی متوقف شد: " + e.getMessage());
